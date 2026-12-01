@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Sejarah | All About Arsenal{% endblock %}
+
+{% block content %}
+<section class="max-w-4xl mx-auto px-5 py-14">
+    <h1 class="text-4xl font-extrabold mb-10 flex items-center gap-3">
+        <i data-lucide="history" class="text-primary w-8 h-8"></i>Sejarah Arsenal
+    </h1>
+
+    <ul class="timeline timeline-snap-icon max-md:timeline-compact timeline-vertical">
+        {% for item in timeline %}
+        <li>
+            {% if not loop.first %}<hr class="bg-primary" />{% endif %}
+            <div class="timeline-middle">
+                <i data-lucide="circle-dot" class="text-primary"></i>
+            </div>
+            <div class="{{ 'timeline-start md:text-end' if loop.index is odd else 'timeline-end' }} mb-10">
+                <time class="font-mono italic text-secondary">{{ item.tahun }}</time>
+                <div class="text-lg font-black">{{ item.judul }}</div>
+                <p class="opacity-90">{{ item.isi }}</p>
+            </div>
+            {% if not loop.last %}<hr class="bg-primary" />{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endblock %}

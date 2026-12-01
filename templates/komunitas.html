@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Komunitas | All About Arsenal{% endblock %}
+
+{% block content %}
+<section class="max-w-6xl mx-auto px-5 py-14">
+    <p class="eyebrow mb-3">Komunitas</p>
+    <h1 class="text-4xl font-semibold mb-3 flex items-center gap-3">
+        <i data-lucide="message-circle" class="text-primary w-8 h-8"></i>Kuis Gooner
+    </h1>
+    <p class="text-white/60 mb-10">10 soal tentang Arsenal. Setiap jawaban benar bernilai 10 poin.</p>
+
+    <div class="grid gap-6 lg:grid-cols-3">
+
+        <div class="tile lg:col-span-2" id="kuis">
+
+            <div id="kuis-mulai">
+                <h2 class="text-2xl font-semibold mb-2">Siap diuji?</h2>
+                <p class="text-white/60 mb-6">Masukkan nama panggilanmu untuk papan peringkat (boleh dikosongkan).</p>
+                <input id="kuis-nama" type="text" maxlength="20" placeholder="Nama panggilan" class="input w-full mb-4">
+                <button type="button" id="kuis-btn-mulai" class="btn btn-primary">
+                    <i data-lucide="play"></i>Mulai Kuis
+                </button>
+                <p id="kuis-error" class="text-error mt-3 text-sm"></p>
+            </div>
+
+            <div id="kuis-tanya" class="hidden">
+                <progress id="kuis-progress" class="progress progress-primary w-full mb-4" value="0" max="10"></progress>
+                <p id="kuis-nomor" class="eyebrow mb-2"></p>
+                <h2 id="kuis-teks" class="text-xl font-semibold mb-5"></h2>
+                <div id="kuis-pilihan" class="grid gap-3"></div>
+                <div id="kuis-info" class="alert alert-soft mt-5 hidden"></div>
+                <button type="button" id="kuis-lanjut" class="btn btn-primary mt-4 hidden">Soal Berikutnya</button>
+            </div>
+
+            <div id="kuis-hasil" class="hidden text-center py-6">
+                <p class="eyebrow mb-2">Skor Akhir</p>
+                <p id="kuis-skor" class="text-7xl font-semibold text-gradient">0</p>
+                <p id="kuis-pesan" class="text-white/70 mt-4 mb-6"></p>
+                <button type="button" id="kuis-ulang" class="btn btn-ghost border border-white/20">
+                    <i data-lucide="rotate-ccw"></i>Main Lagi
+                </button>
+            </div>
+        </div>
+
+        <div class="tile">
+            <h2 class="text-xl font-semibold mb-4 flex items-center gap-2">
+                <i data-lucide="trophy" class="text-secondary w-5 h-5"></i>Papan Peringkat
+            </h2>
+            <table class="table table-sm">
+                <thead>
+                    <tr><th>#</th><th>Nama</th><th>Skor</th></tr>
+                </thead>
+                <tbody id="papan-body">
+                    {% for r in papan %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ r.nama }}</td>
+                        <td>{{ r.skor }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3" class="text-white/50">Belum ada skor. Jadilah yang pertama!</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<script src="{{ url_for('static', filename='js/kuis.js') }}"></script>
+{% endblock %}

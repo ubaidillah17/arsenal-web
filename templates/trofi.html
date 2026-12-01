@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Trofi dan Rekor | All About Arsenal{% endblock %}
+
+{% block content %}
+<section class="max-w-6xl mx-auto px-5 py-14">
+    <h1 class="text-4xl font-extrabold mb-10 flex items-center gap-3">
+        <i data-lucide="trophy" class="text-secondary w-8 h-8"></i>Trofi
+    </h1>
+
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {% for t in trofi_list %}
+        <div class="card bg-base-200 border-t-4 border-secondary hover:-translate-y-1 transition">
+            <div class="card-body items-center text-center">
+                <i data-lucide="trophy" class="text-secondary w-8 h-8"></i>
+                <div class="text-5xl font-extrabold text-secondary">{{ t.jumlah }}</div>
+                <p>{{ t.nama }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <h2 class="text-3xl font-bold mt-14 mb-6 flex items-center gap-3">
+        <i data-lucide="medal" class="text-primary"></i>Rekor
+    </h2>
+    <div class="grid gap-4">
+        {% for r in rekor_list %}
+        <div class="card bg-base-200 border-l-4 border-primary">
+            <div class="card-body py-4">
+                <h3 class="font-bold">{{ r.judul }}</h3>
+                <p class="opacity-90">{{ r.isi }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

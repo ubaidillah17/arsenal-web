@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="arsenal">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}All About Arsenal{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="min-h-screen flex flex-col bg-base-100 text-base-content {% block body_class %}{% endblock %}">
+
+    {% set menu_links = [
+        ('index', 'Beranda', 'house'),
+        ('sejarah', 'Sejarah', 'history'),
+        ('legenda', 'Legenda', 'users'),
+        ('trofi', 'Trofi', 'trophy'),
+        ('stadion', 'Stadion', 'building-2'),
+        ('pertandingan', 'Pertandingan', 'calendar-days'),
+        ('skuad', 'Skuad', 'shirt'),
+        ('komunitas', 'Komunitas', 'message-circle'),
+    ] %}
+
+    <div class="nav-wrap">
+        <header class="nav-pill">
+            <a href="{{ url_for('index') }}" class="flex items-center gap-3 px-2">
+                <span class="logo-mark"></span>
+                <span class="font-semibold tracking-wide text-sm">ARSENAL<span class="text-white/50">HUB</span></span>
+            </a>
+
+            <nav class="hidden xl:flex items-center gap-1">
+                {% for ep, label, icon in menu_links %}
+                <a href="{{ url_for(ep) }}" class="nav-link {{ 'active' if request.endpoint == ep }}">
+                    <i data-lucide="{{ icon }}" class="w-4 h-4"></i>{{ label }}
+                </a>
+                {% endfor %}
+            </nav>
+
+            <div class="dropdown dropdown-end xl:hidden">
+                <div tabindex="0" role="button" class="btn btn-ghost btn-sm">
+                    <i data-lucide="menu"></i>
+                </div>
+                <ul tabindex="0" class="menu menu-sm dropdown-content bg-base-200 rounded-box z-10 mt-3 w-52 p-2 shadow">
+                    {% for ep, label, icon in menu_links %}
+                    <li>
+                        <a href="{{ url_for(ep) }}" class="{{ 'menu-active' if request.endpoint == ep }}">
+                            <i data-lucide="{{ icon }}" class="w-4 h-4"></i>{{ label }}
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </header>
+    </div>
+
+    <main class="flex-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer-x">
+        Situs penggemar tidak resmi &nbsp;|&nbsp; Tidak berafiliasi dengan Arsenal Football Club
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/motion@latest/dist/motion.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

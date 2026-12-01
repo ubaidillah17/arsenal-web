@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Legenda | All About Arsenal{% endblock %}
+
+{% block content %}
+<section class="max-w-6xl mx-auto px-5 py-14">
+    <h1 class="text-4xl font-extrabold mb-10 flex items-center gap-3">
+        <i data-lucide="users" class="text-primary w-8 h-8"></i>Legenda Arsenal
+    </h1>
+
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {% for p in legenda_list %}
+        <div class="card bg-base-200 shadow-md relative overflow-hidden border-t-4 border-primary hover:-translate-y-1 hover:shadow-primary/30 hover:shadow-xl transition">
+            <div class="absolute -top-2 right-3 text-7xl font-black text-primary/25">{{ p.nomor if p.nomor else "-" }}</div>
+            <div class="card-body">
+                <h3 class="card-title">{{ p.nama }}</h3>
+                <div class="flex flex-wrap gap-2">
+                    <span class="badge badge-secondary">{{ p.posisi }}</span>
+                    <span class="badge badge-outline">{{ p.periode }}</span>
+                </div>
+                <p>{{ p.isi }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

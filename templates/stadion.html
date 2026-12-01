@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Stadion | All About Arsenal{% endblock %}
+
+{% block content %}
+<section class="max-w-4xl mx-auto px-5 py-14">
+    <h1 class="text-4xl font-extrabold mb-8 flex items-center gap-3">
+        <i data-lucide="building-2" class="text-primary w-8 h-8"></i>Stadion
+    </h1>
+
+    <figure class="mb-10">
+        <img class="rounded-box w-full shadow-xl"
+             src="{{ url_for('static', filename='img/emirates_stadium.jpg') }}"
+             alt="Emirates Stadium pada malam hari">
+    </figure>
+
+    <div class="grid gap-5">
+        <div class="card bg-base-200 border-l-4 border-primary">
+            <div class="card-body">
+                <h2 class="card-title">Emirates Stadium</h2>
+                <p>Kandang Arsenal sejak 2006, berlokasi di Holloway, London utara. Kapasitasnya sekitar 60 ribu penonton, salah satu stadion terbesar di Premier League.</p>
+            </div>
+        </div>
+        <div class="card bg-base-200 border-l-4 border-secondary">
+            <div class="card-body">
+                <h2 class="card-title">Highbury</h2>
+                <p>Kandang Arsenal dari 1913 sampai 2006. Stadion ini penuh sejarah, termasuk masa Herbert Chapman hingga era Invincibles.</p>
+            </div>
+        </div>
+        <div class="card bg-base-200 border-l-4 border-accent">
+            <div class="card-body">
+                <h2 class="card-title">Motto Klub</h2>
+                <p><em>Victoria Concordia Crescit</em>, yang berarti "Kemenangan lahir dari keharmonisan". Tulisan ini terlihat di dinding Emirates pada foto di atas.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
