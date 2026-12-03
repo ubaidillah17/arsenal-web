@@ -79,6 +79,7 @@ def _rapikan(m):
         "jam": w["jam"],
         "status": m.get("status", ""),
         "utc" : m["utcDate"],
+        "id": m.get("id"),
         "tuan_rumah": home.get("shortName") or home.get("name", ""),
         "tamu": away.get("shortName") or away.get("name", ""),
         "logo_tuan_rumah": home.get("crest", ""),
@@ -188,6 +189,39 @@ def get_skuad():
 
     pelatih = (data.get("coach") or {}).get("name")
     return {"pelatih": pelatih, "kelompok": hasil}
+
+def get_dapat_diprediksi():
+    """Maksimal 3 laga mendatang yang belum dimulai."""
+    data = get_pertandingan()
+    if not data:
+        return []
+
+    sekarang = datetime.now(timezone.utc)
+    hasil = []
+    for m in data["mendatang"]:
+        if m["status"] not in ("SCHEDULED", "TIMED") or not m.get("id"):
+            continue
+        kickoff = datetime.strptime(m["utc"], "%Y-%m-%dT%H:%M:%SZ")
+        kickoff = kickoff.replace(tzinfo=timezone.utc)
+        if kickoff > sekarang:
+            hasil.append(m)
+    return hasil[:3]
+
+
+def get_hasil_akhir():
+    """Peta id pertandingan -> skor akhir (untuk menghitung poin prediksi)."""
+    data = _get("/teams/%d/matches" % ARSENAL_ID, 300)
+    if not data:
+        return {}
+
+    hasil = {}
+    for m in data.get("matches", []):
+        skor = m.get("score", {}).get("fullTime", {})
+        if (m.get("status") == "FINISHED"
+                and skor.get("home") is not None
+                and skor.get("away") is not None):
+            hasil[m["id"]] = (skor["home"], skor["away"])
+    return hasil
 
 if __name__ == "__main__":
     print("Token terbaca:", "ya" if TOKEN else "TIDAK")

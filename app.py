@@ -4,6 +4,7 @@ import db
 import football
 
 db.init_db()
+db.init_prediksi()
 
 app = Flask(__name__)
 
@@ -149,6 +150,33 @@ def api_kuis_skor():
         return jsonify({"error": "format salah"}), 400
     skor = db.simpan_skor(data.get("nama", ""), jawaban)
     return jsonify({"skor": skor, "papan": db.papan_skor()})
+
+@app.route("/prediksi")
+def prediksi():
+    laga = football.get_dapat_diprediksi()
+    papan = db.papan_prediksi(football.get_hasil_akhir())
+    return render_template("prediksi.html", laga=laga, papan=papan)
+
+
+@app.route("/api/prediksi", methods=["POST"])
+def api_prediksi():
+    data = request.get_json(silent=True) or {}
+    match_id = data.get("match_id")
+    gh = data.get("gol_tuan_rumah")
+    gt = data.get("gol_tamu")
+
+    def valid_gol(x):
+        return isinstance(x, int) and not isinstance(x, bool) and 0 <= x <= 20
+
+    if not isinstance(match_id, int) or not valid_gol(gh) or not valid_gol(gt):
+        return jsonify({"error": "Data tidak valid."}), 400
+
+    boleh = {m["id"] for m in football.get_dapat_diprediksi()}
+    if match_id not in boleh:
+        return jsonify({"error": "Pertandingan ini sudah tidak bisa diprediksi."}), 400
+
+    nama = db.simpan_prediksi(data.get("nama", ""), match_id, gh, gt)
+    return jsonify({"ok": True, "nama": nama})
 
 if __name__ == "__main__":
     app.run(debug=True)

@@ -124,3 +124,62 @@ def papan_skor(batas=10):
             (batas,),
         ).fetchall()
     return [{"nama": r["nama"], "skor": r["skor"], "waktu": r["waktu"]} for r in baris]
+
+def init_prediksi():
+    with closing(koneksi()) as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS prediksi (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                nama TEXT NOT NULL,
+                match_id INTEGER NOT NULL,
+                gol_tuan_rumah INTEGER NOT NULL,
+                gol_tamu INTEGER NOT NULL,
+                waktu TEXT NOT NULL,
+                UNIQUE (nama, match_id)
+            )
+        """)
+        conn.commit()
+
+
+def simpan_prediksi(nama, match_id, gol_tuan_rumah, gol_tamu):
+    nama = (nama or "").strip()[:20] or "Gooner"
+    with closing(koneksi()) as conn:
+        conn.execute(
+            "INSERT INTO prediksi (nama, match_id, gol_tuan_rumah, gol_tamu, waktu) "
+            "VALUES (?, ?, ?, ?, ?) "
+            "ON CONFLICT(nama, match_id) DO UPDATE SET "
+            "gol_tuan_rumah = excluded.gol_tuan_rumah, "
+            "gol_tamu = excluded.gol_tamu, waktu = excluded.waktu",
+            (nama, match_id, gol_tuan_rumah, gol_tamu,
+             datetime.now().isoformat(timespec="seconds")),
+        )
+        conn.commit()
+    return nama
+
+
+def _arah(a, b):
+    return (a > b) - (a < b)
+
+
+def _poin(tebakan, hasil):
+    if tebakan == hasil:
+        return 3
+    return 1 if _arah(*tebakan) == _arah(*hasil) else 0
+
+
+def papan_prediksi(hasil_akhir, batas=10):
+    with closing(koneksi()) as conn:
+        baris = conn.execute(
+            "SELECT nama, match_id, gol_tuan_rumah, gol_tamu FROM prediksi"
+        ).fetchall()
+
+    total = {}
+    for r in baris:
+        e = total.setdefault(r["nama"], {"nama": r["nama"], "poin": 0, "dinilai": 0})
+        if r["match_id"] in hasil_akhir:
+            e["poin"] += _poin((r["gol_tuan_rumah"], r["gol_tamu"]),
+                               hasil_akhir[r["match_id"]])
+            e["dinilai"] += 1
+
+    urut = sorted(total.values(), key=lambda e: (-e["poin"], -e["dinilai"], e["nama"]))
+    return urut[:batas]
