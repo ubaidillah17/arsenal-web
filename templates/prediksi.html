@@ -15,7 +15,14 @@
 
     <div class="grid gap-6 lg:grid-cols-3">
         <div class="lg:col-span-2" id="prediksi">
-            <input id="pr-nama" type="text" maxlength="20" placeholder="Nama panggilanmu" class="input w-full mb-6">
+            <div class="grid gap-3 sm:grid-cols-2 mb-2">
+                <input id="pr-nama" type="text" maxlength="20" placeholder="Nama panggilan" class="input w-full">
+                <input id="pr-pin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN 4-6 angka" class="input w-full" autocomplete="off">
+            </div>
+            <p class="text-xs text-white/50 mb-6">
+                Pertama kali memakai sebuah nama, PIN yang kamu isi menjadi PIN nama itu.
+                Jangan pakai PIN ATM atau password aslimu.
+            </p>
 
             {% if laga %}
                 {% for m in laga %}

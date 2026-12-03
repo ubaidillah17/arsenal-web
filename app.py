@@ -175,8 +175,11 @@ def api_prediksi():
     if match_id not in boleh:
         return jsonify({"error": "Pertandingan ini sudah tidak bisa diprediksi."}), 400
 
-    nama = db.simpan_prediksi(data.get("nama", ""), match_id, gh, gt)
-    return jsonify({"ok": True, "nama": nama})
+    berhasil, hasil = db.simpan_prediksi_aman(
+        str(data.get("nama", "")), str(data.get("pin", "")), match_id, gh, gt)
+    if not berhasil:
+        return jsonify({"error": hasil}), 400
+    return jsonify({"ok": True, "nama": hasil})
 
 if __name__ == "__main__":
     app.run(debug=True)

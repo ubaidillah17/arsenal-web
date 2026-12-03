@@ -2,6 +2,7 @@ import sqlite3
 from contextlib import closing
 from datetime import datetime
 from pathlib import Path
+from werkzeug.security import check_password_hash, generate_password_hash
 
 DB_PATH = Path(__file__).parent / "arsenal.db"
 
@@ -183,3 +184,45 @@ def papan_prediksi(hasil_akhir, batas=10):
 
     urut = sorted(total.values(), key=lambda e: (-e["poin"], -e["dinilai"], e["nama"]))
     return urut[:batas]
+
+def simpan_prediksi_aman(nama, pin, match_id, gol_tuan_rumah, gol_tamu):
+    """Simpan prediksi. PIN pertama yang dipakai jadi PIN untuk nama itu.
+    Mengembalikan (berhasil, pesan_atau_nama)."""
+    nama = (nama or "").strip()[:20]
+    pin = (pin or "").strip()
+
+    if not nama:
+        return False, "Isi nama panggilan dulu."
+    if not (pin.isdigit() and 4 <= len(pin) <= 6):
+        return False, "PIN harus 4 sampai 6 angka."
+
+    with closing(koneksi()) as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS pemain (
+                nama TEXT PRIMARY KEY,
+                pin_hash TEXT NOT NULL
+            )
+        """)
+        baris = conn.execute(
+            "SELECT pin_hash FROM pemain WHERE nama = ?", (nama,)
+        ).fetchone()
+
+        if baris is None:
+            conn.execute(
+                "INSERT INTO pemain (nama, pin_hash) VALUES (?, ?)",
+                (nama, generate_password_hash(pin)),
+            )
+        elif not check_password_hash(baris["pin_hash"], pin):
+            return False, "PIN salah untuk nama ini."
+
+        conn.execute(
+            "INSERT INTO prediksi (nama, match_id, gol_tuan_rumah, gol_tamu, waktu) "
+            "VALUES (?, ?, ?, ?, ?) "
+            "ON CONFLICT(nama, match_id) DO UPDATE SET "
+            "gol_tuan_rumah = excluded.gol_tuan_rumah, "
+            "gol_tamu = excluded.gol_tamu, waktu = excluded.waktu",
+            (nama, match_id, gol_tuan_rumah, gol_tamu,
+             datetime.now().isoformat(timespec="seconds")),
+        )
+        conn.commit()
+    return True, nama

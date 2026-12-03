@@ -3,6 +3,7 @@
     if (!wadah) { return; }
 
     var inputNama = document.getElementById("pr-nama");
+    var inputPin = document.getElementById("pr-pin");
 
     wadah.querySelectorAll(".pr-laga").forEach(function (kartu) {
         var tombol = kartu.querySelector(".pr-kirim");
@@ -30,6 +31,7 @@
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     nama: inputNama.value.trim(),
+                    pin: inputPin.value.trim(),
                     match_id: parseInt(kartu.getAttribute("data-id"), 10),
                     gol_tuan_rumah: h,
                     gol_tamu: t
