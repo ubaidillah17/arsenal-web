@@ -31,19 +31,19 @@
                         <span>{{ m.kompetisi }}</span>
                         <span>{{ m.tanggal }} | {{ m.jam }}</span>
                     </div>
-                    <div class="flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-3 flex-1">
+                    <div class="pr-baris">
+                        <div class="pr-tim">
                             {% if m.logo_tuan_rumah %}
                             <img src="{{ m.logo_tuan_rumah }}" alt="" class="w-8 h-8 object-contain" referrerpolicy="no-referrer">
                             {% endif %}
                             <span class="font-medium">{{ m.tuan_rumah }}</span>
                         </div>
-                        <div class="flex items-center gap-2">
+                        <div class="pr-skor">
                             <input type="number" min="0" max="20" value="0" class="input w-16 text-center pr-h">
                             <span class="mono">-</span>
                             <input type="number" min="0" max="20" value="0" class="input w-16 text-center pr-t">
                         </div>
-                        <div class="flex items-center gap-3 flex-1 justify-end text-right">
+                        <div class="pr-tim pr-tim-kanan">
                             <span class="font-medium">{{ m.tamu }}</span>
                             {% if m.logo_tamu %}
                             <img src="{{ m.logo_tamu }}" alt="" class="w-8 h-8 object-contain" referrerpolicy="no-referrer">

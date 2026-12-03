@@ -1,10 +1,25 @@
+import os
 import sqlite3
 from contextlib import closing
 from datetime import datetime
 from pathlib import Path
+
+from dotenv import load_dotenv
 from werkzeug.security import check_password_hash, generate_password_hash
 
+load_dotenv()
+
 DB_PATH = Path(__file__).parent / "arsenal.db"
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+PAKAI_PG = DATABASE_URL.startswith("postgres")
+
+if PAKAI_PG:
+    import psycopg
+    from psycopg.rows import dict_row
+
+ID_PK = "SERIAL PRIMARY KEY" if PAKAI_PG else "INTEGER PRIMARY KEY AUTOINCREMENT"
+
+print("Database:", "PostgreSQL (Neon)" if PAKAI_PG else "SQLite lokal")
 
 SOAL_AWAL = [
     ("Tahun berapa Arsenal didirikan?",
@@ -41,41 +56,86 @@ SOAL_AWAL = [
 ]
 
 
+class _Koneksi:
+    """Pembungkus sederhana supaya kode sama untuk SQLite dan PostgreSQL."""
+
+    def __init__(self):
+        if PAKAI_PG:
+            self.conn = psycopg.connect(
+                DATABASE_URL, row_factory=dict_row, connect_timeout=10)
+        else:
+            self.conn = sqlite3.connect(DB_PATH)
+            self.conn.row_factory = sqlite3.Row
+
+    def execute(self, sql, params=()):
+        if PAKAI_PG:
+            sql = sql.replace("?", "%s")
+        return self.conn.execute(sql, params)
+
+    def commit(self):
+        self.conn.commit()
+
+    def close(self):
+        self.conn.close()
+
+
 def koneksi():
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    return conn
+    return _Koneksi()
 
 
 def init_db():
-    """Buat tabel dan isi soal awal kalau database masih kosong."""
+    """Buat tabel kuis dan isi soal awal (aman dijalankan berulang kali)."""
     with closing(koneksi()) as conn:
-        conn.execute("""
+        conn.execute(f"""
             CREATE TABLE IF NOT EXISTS soal (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id {ID_PK},
                 pertanyaan TEXT NOT NULL,
                 a TEXT NOT NULL, b TEXT NOT NULL, c TEXT NOT NULL, d TEXT NOT NULL,
                 jawaban INTEGER NOT NULL,
                 penjelasan TEXT
             )
         """)
-        conn.execute("""
+        conn.execute(f"""
             CREATE TABLE IF NOT EXISTS skor (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id {ID_PK},
                 nama TEXT NOT NULL,
                 skor INTEGER NOT NULL,
                 waktu TEXT NOT NULL
             )
         """)
-        jumlah = conn.execute("SELECT COUNT(*) FROM soal").fetchone()[0]
-        if jumlah == 0:
-            for pertanyaan, pilihan, jawaban, penjelasan in SOAL_AWAL:
-                conn.execute(
-                    "INSERT INTO soal (pertanyaan, a, b, c, d, jawaban, penjelasan) "
-                    "VALUES (?, ?, ?, ?, ?, ?, ?)",
-                    (pertanyaan, pilihan[0], pilihan[1], pilihan[2], pilihan[3],
-                     jawaban, penjelasan),
-                )
+        conn.execute(
+            "CREATE UNIQUE INDEX IF NOT EXISTS soal_pertanyaan_uq ON soal (pertanyaan)")
+        for pertanyaan, pilihan, jawaban, penjelasan in SOAL_AWAL:
+            conn.execute(
+                "INSERT INTO soal (pertanyaan, a, b, c, d, jawaban, penjelasan) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?) "
+                "ON CONFLICT (pertanyaan) DO NOTHING",
+                (pertanyaan, pilihan[0], pilihan[1], pilihan[2], pilihan[3],
+                 jawaban, penjelasan),
+            )
+        conn.commit()
+
+
+def init_prediksi():
+    """Buat tabel prediksi dan pemain (PIN)."""
+    with closing(koneksi()) as conn:
+        conn.execute(f"""
+            CREATE TABLE IF NOT EXISTS prediksi (
+                id {ID_PK},
+                nama TEXT NOT NULL,
+                match_id INTEGER NOT NULL,
+                gol_tuan_rumah INTEGER NOT NULL,
+                gol_tamu INTEGER NOT NULL,
+                waktu TEXT NOT NULL,
+                UNIQUE (nama, match_id)
+            )
+        """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS pemain (
+                nama TEXT PRIMARY KEY,
+                pin_hash TEXT NOT NULL
+            )
+        """)
         conn.commit()
 
 
@@ -126,36 +186,42 @@ def papan_skor(batas=10):
         ).fetchall()
     return [{"nama": r["nama"], "skor": r["skor"], "waktu": r["waktu"]} for r in baris]
 
-def init_prediksi():
+
+def simpan_prediksi_aman(nama, pin, match_id, gol_tuan_rumah, gol_tamu):
+    """Simpan prediksi. PIN pertama yang dipakai jadi PIN untuk nama itu.
+    Mengembalikan (berhasil, pesan_atau_nama)."""
+    nama = (nama or "").strip()[:20]
+    pin = (pin or "").strip()
+
+    if not nama:
+        return False, "Isi nama panggilan dulu."
+    if not (pin.isdigit() and 4 <= len(pin) <= 6):
+        return False, "PIN harus 4 sampai 6 angka."
+
     with closing(koneksi()) as conn:
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS prediksi (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                nama TEXT NOT NULL,
-                match_id INTEGER NOT NULL,
-                gol_tuan_rumah INTEGER NOT NULL,
-                gol_tamu INTEGER NOT NULL,
-                waktu TEXT NOT NULL,
-                UNIQUE (nama, match_id)
+        baris = conn.execute(
+            "SELECT pin_hash FROM pemain WHERE nama = ?", (nama,)
+        ).fetchone()
+
+        if baris is None:
+            conn.execute(
+                "INSERT INTO pemain (nama, pin_hash) VALUES (?, ?)",
+                (nama, generate_password_hash(pin)),
             )
-        """)
-        conn.commit()
+        elif not check_password_hash(baris["pin_hash"], pin):
+            return False, "PIN salah untuk nama ini."
 
-
-def simpan_prediksi(nama, match_id, gol_tuan_rumah, gol_tamu):
-    nama = (nama or "").strip()[:20] or "Gooner"
-    with closing(koneksi()) as conn:
         conn.execute(
             "INSERT INTO prediksi (nama, match_id, gol_tuan_rumah, gol_tamu, waktu) "
             "VALUES (?, ?, ?, ?, ?) "
-            "ON CONFLICT(nama, match_id) DO UPDATE SET "
+            "ON CONFLICT (nama, match_id) DO UPDATE SET "
             "gol_tuan_rumah = excluded.gol_tuan_rumah, "
             "gol_tamu = excluded.gol_tamu, waktu = excluded.waktu",
             (nama, match_id, gol_tuan_rumah, gol_tamu,
              datetime.now().isoformat(timespec="seconds")),
         )
         conn.commit()
-    return nama
+    return True, nama
 
 
 def _arah(a, b):
@@ -184,45 +250,3 @@ def papan_prediksi(hasil_akhir, batas=10):
 
     urut = sorted(total.values(), key=lambda e: (-e["poin"], -e["dinilai"], e["nama"]))
     return urut[:batas]
-
-def simpan_prediksi_aman(nama, pin, match_id, gol_tuan_rumah, gol_tamu):
-    """Simpan prediksi. PIN pertama yang dipakai jadi PIN untuk nama itu.
-    Mengembalikan (berhasil, pesan_atau_nama)."""
-    nama = (nama or "").strip()[:20]
-    pin = (pin or "").strip()
-
-    if not nama:
-        return False, "Isi nama panggilan dulu."
-    if not (pin.isdigit() and 4 <= len(pin) <= 6):
-        return False, "PIN harus 4 sampai 6 angka."
-
-    with closing(koneksi()) as conn:
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS pemain (
-                nama TEXT PRIMARY KEY,
-                pin_hash TEXT NOT NULL
-            )
-        """)
-        baris = conn.execute(
-            "SELECT pin_hash FROM pemain WHERE nama = ?", (nama,)
-        ).fetchone()
-
-        if baris is None:
-            conn.execute(
-                "INSERT INTO pemain (nama, pin_hash) VALUES (?, ?)",
-                (nama, generate_password_hash(pin)),
-            )
-        elif not check_password_hash(baris["pin_hash"], pin):
-            return False, "PIN salah untuk nama ini."
-
-        conn.execute(
-            "INSERT INTO prediksi (nama, match_id, gol_tuan_rumah, gol_tamu, waktu) "
-            "VALUES (?, ?, ?, ?, ?) "
-            "ON CONFLICT(nama, match_id) DO UPDATE SET "
-            "gol_tuan_rumah = excluded.gol_tuan_rumah, "
-            "gol_tamu = excluded.gol_tamu, waktu = excluded.waktu",
-            (nama, match_id, gol_tuan_rumah, gol_tamu,
-             datetime.now().isoformat(timespec="seconds")),
-        )
-        conn.commit()
-    return True, nama
