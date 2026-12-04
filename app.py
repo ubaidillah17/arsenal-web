@@ -181,5 +181,14 @@ def api_prediksi():
         return jsonify({"error": hasil}), 400
     return jsonify({"ok": True, "nama": hasil})
 
+@app.route("/tentang")
+def tentang():
+    return render_template("tentang.html")
+
+
+@app.errorhandler(404)
+def tidak_ditemukan(e):
+    return render_template("404.html"), 404
+
 if __name__ == "__main__":
     app.run(debug=True)

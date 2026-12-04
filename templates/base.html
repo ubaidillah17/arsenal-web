@@ -3,6 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Situs penggemar Arsenal: sejarah, legenda, pertandingan, skuad, kuis, dan prediksi skor.">
+    <meta name="theme-color" content="#060708">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="All About Arsenal">
+    <meta property="og:description" content="Sejarah, legenda, pertandingan, skuad, kuis, dan prediksi skor. Situs penggemar tidak resmi.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='25' y='25' width='50' height='50' rx='8' transform='rotate(45 50 50)' fill='%23EF0107'/%3E%3C/svg%3E">
     <title>{% block title %}All About Arsenal{% endblock %}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -64,6 +70,7 @@
 
     <footer class="footer-x">
         Situs penggemar tidak resmi &nbsp;|&nbsp; Tidak berafiliasi dengan Arsenal Football Club
+        &nbsp;|&nbsp; <a href="{{ url_for('tentang') }}" class="link link-hover">Tentang</a>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>

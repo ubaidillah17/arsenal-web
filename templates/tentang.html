@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Tentang | All About Arsenal{% endblock %}
+
+{% block content %}
+<section class="max-w-3xl mx-auto px-5 py-14">
+    <p class="eyebrow mb-3">Tentang</p>
+    <h1 class="text-4xl font-semibold mb-8 flex items-center gap-3">
+        <i data-lucide="info" class="text-primary w-8 h-8"></i>Tentang Situs Ini
+    </h1>
+
+    <div class="grid gap-4">
+        <div class="tile">
+            <h2 class="text-xl font-semibold mb-2">Situs penggemar tidak resmi</h2>
+            <p>All About Arsenal dibuat oleh penggemar, untuk penggemar, sebagai proyek belajar non-komersial.
+               Situs ini <strong>tidak berafiliasi, tidak disponsori, dan tidak didukung</strong> oleh Arsenal Football Club.
+               Nama, logo, dan lambang klub adalah milik pemiliknya masing-masing.</p>
+        </div>
+
+        <div class="tile">
+            <h2 class="text-xl font-semibold mb-2">Sumber data</h2>
+            <p>Jadwal, hasil, klasemen, skuad, dan logo klub diambil dari
+               <a class="link link-secondary" href="https://www.football-data.org" target="_blank" rel="noopener">football-data.org</a>.
+               Data bisa terlambat atau berbeda dari sumber resmi. Tulisan sejarah, legenda, trofi, dan rekor
+               ditulis manual dan mungkin belum mencerminkan data terbaru.</p>
+        </div>
+
+        <div class="tile">
+            <h2 class="text-xl font-semibold mb-2">Kredit foto</h2>
+            <p>Foto-foto di situs ini berasal dari Wikimedia Commons dan sumber berlisensi bebas lainnya.</p>
+            <ul class="list-disc pl-6 mt-3 text-white/80">
+                <li>Foto hero 1: Invincibles, oleh Martin.</li>
+                <li>Foto hero 2: The Old Highbury Stadium and The Emirates, oleh Londonist.</li>
+                <li>Foto hero 3: Tony Adams, oleh Pinterest.</li>
+                <li>Foto stadion: Emirates Stadium, oleh WallpaperAccess.</li>
+            </ul>
+        </div>
+
+        <div class="tile">
+            <h2 class="text-xl font-semibold mb-2">Data kuis dan prediksi</h2>
+            <p>Kuis dan prediksi skor hanya menyimpan nama panggilan, skor, dan PIN. PIN disimpan dalam bentuk
+               acak (hash), bukan teks asli. Nama panggilan tampil di papan peringkat yang bisa dilihat siapa saja,
+               jadi jangan memakai nama asli, email, atau PIN yang kamu pakai di tempat lain.</p>
+        </div>
+
+        <div class="tile">
+            <h2 class="text-xl font-semibold mb-2">Dibuat dengan</h2>
+            <p>Flask (Python), daisyUI dan Tailwind CSS, Lucide (ikon), Motion (animasi), dan Neon (PostgreSQL).</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

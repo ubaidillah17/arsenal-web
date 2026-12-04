@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Halaman tidak ditemukan | All About Arsenal{% endblock %}
+
+{% block content %}
+<section class="max-w-3xl mx-auto px-5 py-24 text-center">
+    <p class="big-num" style="position:static; font-size:clamp(6rem,22vw,12rem)">404</p>
+    <h1 class="text-2xl font-semibold mt-4 mb-2">Offside! Halaman ini tidak ditemukan.</h1>
+    <p class="text-white/60 mb-8">Alamatnya mungkin salah ketik atau halamannya sudah dipindahkan.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary">
+        <i data-lucide="house"></i>Kembali ke Beranda
+    </a>
+</section>
+{% endblock %}
