@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Budaya Gooner | All About Arsenal{% endblock %}
+
+{% block content %}
+<section class="max-w-6xl mx-auto px-5 py-14">
+    <p class="eyebrow mb-3">Budaya</p>
+    <h1 class="text-4xl font-semibold mb-3 flex items-center gap-3">
+        <i data-lucide="flame" class="text-primary w-8 h-8"></i>Budaya Gooner
+    </h1>
+    <p class="text-white/60 mb-10">Rivalitas, tradisi, dan identitas yang membuat Arsenal lebih dari sekadar klub.</p>
+
+    <div class="bento">
+        {% for b in budaya_list %}
+        <div class="tile spot">
+            <div class="icon-circle"><i data-lucide="{{ b.ikon }}" class="w-5 h-5"></i></div>
+            <h3>{{ b.judul }}</h3>
+            <p>{{ b.isi }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

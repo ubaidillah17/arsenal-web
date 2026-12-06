@@ -190,5 +190,25 @@ def tentang():
 def tidak_ditemukan(e):
     return render_template("404.html"), 404
 
+@app.route("/budaya")
+def budaya():
+    budaya_list = [
+        {"judul": "Gooner", "ikon": "users",
+         "isi": "Sebutan untuk penggemar Arsenal, berasal dari julukan klub, The Gunners. Gooner ada di seluruh dunia, termasuk Indonesia, lewat komunitas nonton bareng dan fan club."},
+        {"judul": "North London Derby", "ikon": "swords",
+         "isi": "Rivalitas dengan Tottenham Hotspur, sesama klub London utara. Laga ini salah satu derbi yang paling ditunggu di Inggris."},
+        {"judul": "Merah dengan lengan putih", "ikon": "shirt",
+         "isi": "Seragam merah berlengan putih menjadi ciri khas Arsenal. Gaya itu mulai dikenal di era Herbert Chapman pada 1930-an."},
+        {"judul": "Lambang meriam", "ikon": "shield",
+         "isi": "Meriam di lambang klub mengingatkan pada asal-usul Arsenal dari para pekerja pabrik amunisi Royal Arsenal di Woolwich."},
+        {"judul": "Victoria Concordia Crescit", "ikon": "quote",
+         "isi": "Motto klub yang berarti kemenangan lahir dari keharmonisan. Tulisannya terlihat di dinding Emirates Stadium."},
+        {"judul": "North Bank dan Clock End", "ikon": "building-2",
+         "isi": "Dua tribun terkenal di Highbury. Namanya masih hidup dalam obrolan dan kenangan para fans lama."},
+        {"judul": "Arsenal Women", "ikon": "trophy",
+         "isi": "Tim putri Arsenal adalah bagian dari keluarga klub dan punya sejarah prestasinya sendiri di sepak bola Eropa."},
+    ]
+    return render_template("budaya.html", budaya_list=budaya_list)
+
 if __name__ == "__main__":
     app.run(debug=True)
